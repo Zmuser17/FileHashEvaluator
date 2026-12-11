@@ -1,5 +1,8 @@
 package filehashevaluator;
 
+import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.StringSelection;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -13,7 +16,8 @@ import javax.swing.UIManager;
 /**
  * Практика 6 (ветвь gui-dropdown-menu). Полностью диалоговая версия:
  * файл выбирается в JFileChooser, алгоритм - из выпадающего списка
- * JOptionPane, результат выводится в отдельном окне.
+ * JOptionPane, результат выводится в отдельном окне и автоматически
+ * копируется в системный буфер обмена.
  */
 public class FileHashEvaluator {
 
@@ -55,13 +59,16 @@ public class FileHashEvaluator {
             return;
         }
 
-        // 3. Calculate and display results
+        // 3. Calculate, Copy to Clipboard, and Display Results
         try {
             String hashResult = calculateFileHash(selectedFile.getAbsolutePath(), selectedAlgorithm);
 
-            // Build a formatted message string
+            // AUTOMATICALLY COPY TO CLIPBOARD
+            copyToClipboard(hashResult);
+
+            // Build a formatted message string notifying the user it's copied
             String resultMessage = String.format(
-                    "File: %s\n\nAlgorithm: %s\n\nHash Result:\n%s",
+                    "File: %s\n\nAlgorithm: %s\n\nHash Result (Copied to Clipboard!):\n%s",
                     selectedFile.getName(),
                     selectedAlgorithm,
                     hashResult
@@ -75,6 +82,15 @@ public class FileHashEvaluator {
         } catch (IOException e) {
             JOptionPane.showMessageDialog(null, "Error reading file: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    /**
+     * Copies a string directly to the operating system's system clipboard.
+     */
+    public static void copyToClipboard(String text) {
+        StringSelection stringSelection = new StringSelection(text);
+        Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
+        clipboard.setContents(stringSelection, null);
     }
 
     /**
